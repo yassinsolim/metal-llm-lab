@@ -1,0 +1,41 @@
+name: MetalForge
+options:
+  bundleIdPrefix: app.yassin
+  deploymentTarget:
+    iOS: "17.0"
+    macOS: "14.0"
+  createIntermediateGroups: true
+
+packages:
+  MetalForge:
+    path: .
+
+targets:
+  MetalForge:
+    type: application
+    platform: auto
+    supportedDestinations: [iOS, macOS]
+    sources:
+      - path: Sources/MetalForgeApp
+      # Xcode compiles these into the app's default.metallib, which MetalExecutor prefers.
+      - path: Sources/MetalForgeShaders/Shaders
+    dependencies:
+      - package: MetalForge
+        product: MetalForgeCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.yassin.metalforge
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.0"
+        MTL_LANGUAGE_REVISION: Metal30
+        MTL_TREAT_WARNINGS_AS_ERRORS: YES
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: MetalForge
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
+        TARGETED_DEVICE_FAMILY: "1,2"
+        # Float16 does not exist on Intel Macs.
+        ARCHS: arm64
+    scheme: {}
