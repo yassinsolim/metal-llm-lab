@@ -77,7 +77,7 @@ final class QuantizationTests: XCTestCase {
 
     func testSubnormalBlockBecomesZeroInsteadOfTrapping() throws {
         var values = [Float](repeating: 0, count: 32)
-        values[3] = 1e-44
+        values[3] = .leastNonzeroMagnitude
         XCTAssertEqual(
             try QuantizedMatrix<BlockQ4_0>(quantizing: values, rows: 1, columns: 32).dequantized(),
             [Float](repeating: 0, count: 32))
