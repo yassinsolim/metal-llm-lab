@@ -50,9 +50,10 @@ jobs:
           brew install xcodegen
           xcodegen generate
           xcodebuild -list -project MetalForge.xcodeproj
+      # Generic macOS builds also target Intel, where Float16 does not exist.
       - name: Build for macOS
         run: >
-          xcodebuild build -quiet -project MetalForge.xcodeproj -scheme MetalForge
+          xcodebuild build -quiet -project MetalForge.xcodeproj -scheme MetalForge ARCHS=arm64
           -destination 'generic/platform=macOS' -derivedDataPath build/app CODE_SIGNING_ALLOWED=NO
       - name: Build for iOS
         run: >
