@@ -58,4 +58,14 @@ final class ReportTests: XCTestCase {
         let broken = ParityMetrics(expected: [1, 2, 3], actual: [.nan, 2, 3])
         XCTAssertEqual(broken.maxAbsoluteError, .infinity)
     }
+
+    func testAKernelTheGPUCannotRunIsAFailure() {
+        let exact = ParityMetrics(expected: [1], actual: [1])
+        func result(_ failure: String?) -> ParityResult {
+            ParityResult(
+                name: "kernel", tolerance: 0, reference: exact, gpu: nil, gpuFailure: failure)
+        }
+        XCTAssertTrue(result(nil).passed, "no GPU: the CPU half decides")
+        XCTAssertFalse(result("unsupported").passed)
+    }
 }

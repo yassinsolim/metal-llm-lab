@@ -70,12 +70,15 @@ public struct ParityResult: Codable, Equatable, Sendable, Identifiable {
     public let tolerance: Double
     /// The FP32 reference against an independent FP64 computation.
     public let reference: ParityMetrics
-    /// The Metal kernel against the FP32 reference; `nil` when no GPU was available.
+    /// The Metal kernel against the FP32 reference; `nil` when it was not run.
     public let gpu: ParityMetrics?
+    /// Why the GPU run failed, such as a device without enough threadgroup memory.
+    public let gpuFailure: String?
 
     public var id: String { name }
     public var passed: Bool {
-        reference.maxAbsoluteError <= tolerance && (gpu?.maxAbsoluteError ?? 0) <= tolerance
+        gpuFailure == nil && reference.maxAbsoluteError <= tolerance
+            && (gpu?.maxAbsoluteError ?? 0) <= tolerance
     }
 }
 
@@ -90,18 +93,26 @@ public enum ParitySuite {
         let gpu: (MetalExecutor) throws -> [Float]
     }
 
+    /// A kernel that the GPU cannot run fails its own case; the others still run.
     /// - Parameter executor: `nil` runs only the reference checks.
     public static func run(
         on executor: MetalExecutor?, onResult: (ParityResult) -> Void = { _ in }
     ) throws -> [ParityResult] {
         try cases().map { test in
             let reference = try test.reference()
+            var gpu: ParityMetrics?
+            var failure: String?
+            if let executor {
+                do {
+                    gpu = ParityMetrics(expected: reference, actual: try test.gpu(executor))
+                } catch {
+                    failure = error.localizedDescription
+                }
+            }
             let result = ParityResult(
                 name: test.name, tolerance: test.tolerance,
                 reference: ParityMetrics(expected: try test.exact(), actual: reference),
-                gpu: try executor.map {
-                    ParityMetrics(expected: reference, actual: try test.gpu($0))
-                })
+                gpu: gpu, gpuFailure: failure)
             onResult(result)
             return result
         }

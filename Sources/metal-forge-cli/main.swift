@@ -70,7 +70,8 @@ func verify(_ options: [String: String]) throws -> Int32 {
     let results = try ParitySuite.run(on: executor) { result in
         print("\(result.passed ? "PASS" : "FAIL")  \(result.name)  tolerance \(scientific(result.tolerance))")
         print("      CPU vs FP64   " + describe(result.reference))
-        print("      Metal vs CPU  " + (result.gpu.map(describe) ?? "skipped, no GPU"))
+        print("      Metal vs CPU  "
+            + (result.gpu.map(describe) ?? result.gpuFailure ?? "skipped, no GPU"))
     }
     let failed = results.filter { !$0.passed }.count
     print("\n\(results.count - failed) of \(results.count) checks passed"
