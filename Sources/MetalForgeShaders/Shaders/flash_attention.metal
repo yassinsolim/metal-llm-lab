@@ -37,10 +37,11 @@ kernel void flash_attn_tiled_f32(device const float *q [[buffer(0)]],
                                  threadgroup float *tileV [[threadgroup(3)]],
                                  uint2 group [[threadgroup_position_in_grid]],
                                  uint thread_index [[thread_index_in_threadgroup]],
-                                 uint threads [[threads_per_threadgroup]],
+                                 uint2 groupSize [[threads_per_threadgroup]],
                                  uint row [[simdgroup_index_in_threadgroup]],
                                  uint lane [[thread_index_in_simdgroup]],
                                  uint width [[threads_per_simdgroup]]) {
+    const uint threads = groupSize.x;
     const uint dim = p.headDim;
     const uint head = group.y;
     const uint kvHead = head / (p.heads / p.kvHeads);
