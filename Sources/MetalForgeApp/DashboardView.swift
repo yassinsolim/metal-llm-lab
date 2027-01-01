@@ -96,7 +96,9 @@ struct DashboardView: View {
                         .accessibilityLabel(result.passed ? "Passed" : "Failed")
                     Text(result.name).font(.caption.monospaced())
                     Spacer()
-                    Text(result.gpu.map { String(format: "max %.1e", $0.maxAbsoluteError) } ?? "CPU only")
+                    Text(
+                        result.gpu.map { String(format: "max %.1e", $0.maxAbsoluteError) }
+                            ?? result.gpuFailure ?? "CPU only")
                         .font(.caption.monospacedDigit())
                         .foregroundStyle(.secondary)
                 }
@@ -127,7 +129,7 @@ struct DashboardView: View {
                     .font(.callout)
                     .foregroundStyle(.secondary)
             } else {
-                chart("Memory bandwidth, GB/s", \.gigabytesPerSecond, format: "%.1f")
+                chart("Effective throughput, GB/s", \.gigabytesPerSecond, format: "%.1f")
                 chart("Compute, TFLOP/s", \.teraflops, format: "%.3f")
             }
         }
